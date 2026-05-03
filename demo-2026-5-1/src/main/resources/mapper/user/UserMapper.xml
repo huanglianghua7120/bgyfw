@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.budget.mapper.user.UserMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.budget.entity.user.User">
+        <id column="id" property="id" />
+        <result column="code" property="code" />
+        <result column="username" property="username" />
+        <result column="password" property="password" />
+        <result column="name" property="name" />
+        <result column="email" property="email" />
+        <result column="phone" property="phone" />
+        <result column="status" property="status" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM users WHERE id = #{id}
+    </select>
+
+    <select id="findByUsername" resultMap="BaseResultMap">
+        SELECT * FROM users WHERE username = #{username}
+    </select>
+
+    <select id="findByCode" resultMap="BaseResultMap">
+        SELECT * FROM users WHERE code = #{code}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM users
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO users (code, username, password, name, email, phone, status, created_at, updated_at)
+        VALUES (#{code}, #{username}, #{password}, #{name}, #{email}, #{phone}, #{status}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE users
+        SET
+            code = #{code},
+            username = #{username},
+            password = #{password},
+            name = #{name},
+            email = #{email},
+            phone = #{phone},
+            status = #{status},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM users WHERE id = #{id}
+    </delete>
+
+    <select id="existsByCode" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM users WHERE code = #{code}
+    </select>
+
+    <select id="existsByUsername" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM users WHERE username = #{username}
+    </select>
+
+    <select id="existsByEmail" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM users WHERE email = #{email}
+    </select>
+
+    <select id="getRoleCodesByUserCode" parameterType="java.lang.String" resultType="java.lang.String">
+        SELECT role_code FROM user_roles WHERE user_code = #{userCode}
+    </select>
+
+    <delete id="deleteUserRoles" parameterType="java.lang.String">
+        DELETE FROM user_roles WHERE user_code = #{userCode}
+    </delete>
+
+    <insert id="assignRoles">
+        INSERT INTO user_roles (user_code, role_code, created_at)
+        VALUES
+        <foreach collection="roleCodes" item="roleCode" separator=",">
+            (#{userCode}, #{roleCode}, CURRENT_TIMESTAMP)
+        </foreach>
+    </insert>
+</mapper>

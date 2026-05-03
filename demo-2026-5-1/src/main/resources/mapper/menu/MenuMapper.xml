@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.budget.mapper.menu.MenuMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.budget.entity.menu.Menu">
+        <id column="id" property="id" />
+        <result column="code" property="code" />
+        <result column="name" property="name" />
+        <result column="path" property="path" />
+        <result column="icon" property="icon" />
+        <result column="parent_code" property="parentCode" />
+        <result column="order_num" property="orderNum" />
+        <result column="status" property="status" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM menus WHERE id = #{id}
+    </select>
+
+    <select id="findByCode" resultMap="BaseResultMap">
+        SELECT * FROM menus WHERE code = #{code}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM menus ORDER BY order_num ASC
+    </select>
+
+    <select id="findParentMenus" resultMap="BaseResultMap">
+        SELECT * FROM menus WHERE parent_code IS NULL OR parent_code = '' ORDER BY order_num ASC
+    </select>
+
+    <select id="findMenusByCodes" resultMap="BaseResultMap">
+        SELECT * FROM menus WHERE code IN (
+            <foreach item="code" collection="codes" separator=",">
+                #{code}
+            </foreach>
+        )
+        ORDER BY order_num ASC
+    </select>
+
+    <select id="searchMenus" resultMap="BaseResultMap">
+        SELECT * FROM menus
+        WHERE 1=1
+        <if test="name != null and name != ''">
+            AND name LIKE CONCAT('%', #{name}, '%')
+        </if>
+        <if test="code != null and code != ''">
+            AND code LIKE CONCAT('%', #{code}, '%')
+        </if>
+        ORDER BY order_num ASC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO menus (code, name, path, icon, parent_code, order_num, status, created_at, updated_at)
+        VALUES (#{code}, #{name}, #{path}, #{icon}, #{parentCode}, #{orderNum}, #{status}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE menus
+        SET
+            code = #{code},
+            name = #{name},
+            path = #{path},
+            icon = #{icon},
+            parent_code = #{parentCode},
+            order_num = #{orderNum},
+            status = #{status},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM menus WHERE id = #{id}
+    </delete>
+
+    <update id="updateStatus">
+        UPDATE menus SET status = #{status}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <select id="findByParentCode" resultMap="BaseResultMap">
+        SELECT * FROM menus WHERE parent_code = #{parentCode}
+    </select>
+
+    <select id="findMenuCodesByRoleCode" resultType="string">
+        SELECT menu_code FROM role_menus WHERE role_code = #{roleCode}
+    </select>
+
+    <select id="existsByCode" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM menus WHERE code = #{code}
+    </select>
+
+    <select id="existsByPath" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM menus WHERE path = #{path}
+    </select>
+
+    <select id="existsByCodeAndIdNot" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM menus WHERE code = #{code} AND id != #{id}
+    </select>
+
+    <select id="existsByPathAndIdNot" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM menus WHERE path = #{path} AND id != #{id}
+    </select>
+
+</mapper>

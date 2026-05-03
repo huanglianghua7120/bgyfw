@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.budget.mapper.budget.BudgetTemplateRelMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.budget.entity.budget.BudgetTemplateRel">
+        <id column="id" property="id" />
+        <result column="function_code" property="functionCode" />
+        <result column="function_name" property="functionName" />
+        <result column="template_code" property="templateCode" />
+        <result column="created_at" property="createdAt" />
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM budget_template_rel WHERE id = #{id}
+    </select>
+
+    <select id="findByFunctionCode" resultMap="BaseResultMap">
+        SELECT * FROM budget_template_rel WHERE function_code = #{functionCode}
+    </select>
+
+    <select id="findByTemplateCode" resultMap="BaseResultMap">
+        SELECT * FROM budget_template_rel WHERE template_code = #{templateCode}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM budget_template_rel ORDER BY created_at DESC
+    </select>
+
+    <select id="existsByFunctionCode" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM budget_template_rel WHERE function_code = #{functionCode}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO budget_template_rel (function_code, function_name, template_code, created_at)
+        VALUES (#{functionCode}, #{functionName}, #{templateCode}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE budget_template_rel
+        SET
+            function_code = #{functionCode},
+            function_name = #{functionName},
+            template_code = #{templateCode},
+            created_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateByFunctionCode">
+        UPDATE budget_template_rel
+        SET
+            function_name = #{functionName},
+            template_code = #{templateCode},
+            created_at = NOW()
+        WHERE function_code = #{functionCode}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM budget_template_rel WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByFunctionCode">
+        DELETE FROM budget_template_rel WHERE function_code = #{functionCode}
+    </delete>
+
+    <delete id="deleteByTemplateCode">
+        DELETE FROM budget_template_rel WHERE template_code = #{templateCode}
+    </delete>
+</mapper>

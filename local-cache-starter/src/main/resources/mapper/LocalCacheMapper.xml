@@ -1,0 +1,11 @@
+-- 本地缓存表，用于替代 Redis
+CREATE TABLE IF NOT EXISTS local_cache (
+    cache_key VARCHAR(500) PRIMARY KEY,
+    cache_value TEXT NOT NULL,
+    expire_time BIGINT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_local_cache_expire_time ON local_cache(expire_time);
+CREATE INDEX idx_local_cache_updated_at ON local_cache(updated_at);

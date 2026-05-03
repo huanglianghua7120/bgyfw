@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模板管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #d68910;
+        }
+
+        .search-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .table-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .message-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .file-upload {
+            border: 2px dashed #ddd;
+            border-radius: 4px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: #3498db;
+            background-color: #f8f9fa;
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .file-upload-label {
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        .file-info {
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            margin-top: 20px;
+            padding: 10px;
+        }
+
+        .pagination button {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+            cursor: pointer;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background-color: #f8f9fa;
+        }
+
+        .pagination button.active {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            margin-right: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">模板管理</h1>
+            <button class="btn btn-primary" onclick="openAddTemplateModal()">
+                <i class="icon">+</i> 上传模板
+            </button>
+        </div>
+
+        <div class="search-container">
+            <form class="search-form" onsubmit="searchTemplates(event)">
+                <div class="form-group">
+                    <label for="templateName">模板名称</label>
+                    <input type="text" id="templateName" placeholder="请输入模板名称进行模糊搜索">
+                </div>
+                <div class="form-group" style="align-self: flex-end;">
+                    <button type="submit" class="btn btn-primary">搜索</button>
+                    <button type="button" class="btn" style="margin-left: 10px;" onclick="resetSearch()">重置</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="message" class="message" style="display: none;"></div>
+
+        <div class="table-container">
+            <table id="templateTable">
+                <thead>
+                    <tr>
+                        <th>模板编码</th>
+                        <th>模板名称</th>
+                        <th>描述</th>
+                        <th>文件名</th>
+                        <th>文件大小</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="templateTableBody">
+                </tbody>
+            </table>
+            
+            <div class="pagination" id="pagination">
+            </div>
+        </div>
+    </div>
+
+    <div id="templateModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">上传模板</h2>
+                <span class="close" onclick="closeTemplateModal()">&times;</span>
+            </div>
+            <form id="templateForm" onsubmit="saveTemplate(event)" enctype="multipart/form-data">
+                <input type="hidden" id="templateId" value="">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="templateCode">模板编码 <span style="color: red;">*</span></label>
+                        <input type="text" id="templateCode" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="templateName">模板名称 <span style="color: red;">*</span></label>
+                        <input type="text" id="templateNameInput" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="templateDescription">描述</label>
+                    <textarea id="templateDescription"></textarea>
+                </div>
+                <div class="form-group" id="fileUploadGroup">
+                    <label for="templateFile">上传文件 <span style="color: red;" id="fileRequired">*</span></label>
+                    <div class="file-upload" onclick="document.getElementById('templateFile').click()">
+                        <div class="file-upload-label">点击选择文件</div>
+                        <div class="file-info" id="fileInfo">支持 Excel 文件格式 (.xls, .xlsx, .xlsm)</div>
+                        <input type="file" id="templateFile" accept=".xls,.xlsx,.xlsm" onchange="updateFileInfo(this)">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeTemplateModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentTemplateId = null;
+        let authToken = null;
+        let currentPage = 1;
+        let pageSize = 10;
+        let totalPages = 1;
+        let searchName = '';
+
+        window.onload = function() {
+            authToken = localStorage.getItem('token');
+            getTemplates();
+        };
+
+        function getTemplates(pageNum = 1, name = '') {
+            currentPage = pageNum;
+            searchName = name;
+            
+            let url = '/templates/list';
+            let params = new URLSearchParams();
+            params.append('pageNum', pageNum);
+            params.append('pageSize', pageSize);
+            if (name) params.append('name', name);
+            url += '?' + params.toString();
+
+            fetch(url, {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        renderTemplateList(data.templateList);
+                        renderPagination(data.total, data.pageNum, data.pageSize, data.totalPages);
+                    } else {
+                        showMessage('获取模板列表失败: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('获取模板列表失败:', error);
+                    showMessage('获取模板列表失败，请检查网络连接', 'error');
+                });
+        }
+
+        function renderTemplateList(templates) {
+            const tbody = document.getElementById('templateTableBody');
+            tbody.innerHTML = '';
+
+            if (templates.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">暂无数据</td></tr>';
+                return;
+            }
+
+            templates.forEach(template => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${template.code}</td>
+                    <td>${template.name}</td>
+                    <td>${template.description || '-'}</td>
+                    <td>${template.fileName}</td>
+                    <td>${template.fileSize}</td>
+                    <td>${formatDate(template.createdAt)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-success" onclick="openEditTemplateModal(${template.id})">编辑</button>
+                            <button class="btn btn-warning" onclick="exportTemplate(${template.id})">导出</button>
+                            <button class="btn btn-danger" onclick="deleteTemplate(${template.id})">删除</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderPagination(total, pageNum, pageSize, totalPagesParam) {
+            totalPages = totalPagesParam;
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+
+            const info = document.createElement('span');
+            info.className = 'pagination-info';
+            info.textContent = `共 ${total} 条记录，每页 ${pageSize} 条`;
+            pagination.appendChild(info);
+
+            const prevBtn = document.createElement('button');
+            prevBtn.textContent = '上一页';
+            prevBtn.disabled = pageNum <= 1;
+            prevBtn.onclick = () => getTemplates(pageNum - 1, searchName);
+            pagination.appendChild(prevBtn);
+
+            const startPage = Math.max(1, pageNum - 2);
+            const endPage = Math.min(totalPages, pageNum + 2);
+
+            for (let i = startPage; i <= endPage; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.textContent = i;
+                if (i === pageNum) {
+                    pageBtn.className = 'active';
+                }
+                pageBtn.onclick = () => getTemplates(i, searchName);
+                pagination.appendChild(pageBtn);
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = '下一页';
+            nextBtn.disabled = pageNum >= totalPages;
+            nextBtn.onclick = () => getTemplates(pageNum + 1, searchName);
+            pagination.appendChild(nextBtn);
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return date.toLocaleString('zh-CN');
+        }
+
+        function updateFileInfo(input) {
+            const fileInfo = document.getElementById('fileInfo');
+            if (input.files.length > 0) {
+                const file = input.files[0];
+                fileInfo.textContent = `已选择: ${file.name} (${formatFileSize(file.size)})`;
+            } else {
+                fileInfo.textContent = '支持 Excel 文件格式 (.xls, .xlsx)';
+            }
+        }
+
+        function formatFileSize(size) {
+            if (size <= 0) return '0 B';
+            const units = ['B', 'KB', 'MB', 'GB'];
+            let index = 0;
+            let s = size;
+            while (s >= 1024 && index < units.length - 1) {
+                s /= 1024;
+                index++;
+            }
+            return s.toFixed(2) + ' ' + units[index];
+        }
+
+        function searchTemplates(event) {
+            event.preventDefault();
+            const name = document.getElementById('templateName').value;
+            getTemplates(1, name);
+        }
+
+        function resetSearch() {
+            document.getElementById('templateName').value = '';
+            getTemplates(1, '');
+        }
+
+        function openAddTemplateModal() {
+            currentTemplateId = null;
+            document.getElementById('modalTitle').textContent = '上传模板';
+            document.getElementById('fileRequired').style.display = 'inline';
+            document.getElementById('templateFile').required = true;
+            document.getElementById('templateCode').disabled = false;
+            resetForm();
+            document.getElementById('templateModal').style.display = 'block';
+        }
+
+        function openEditTemplateModal(id) {
+            currentTemplateId = id;
+            document.getElementById('modalTitle').textContent = '编辑模板';
+            document.getElementById('fileRequired').style.display = 'none';
+            document.getElementById('templateFile').required = false;
+
+            fetch(`/templates/get/${id}`, {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        fillForm(data.template);
+                        document.getElementById('templateCode').disabled = true;
+                        document.getElementById('templateModal').style.display = 'block';
+                    } else {
+                        showMessage('获取模板信息失败: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('获取模板信息失败:', error);
+                    showMessage('获取模板信息失败，请检查网络连接', 'error');
+                });
+        }
+
+        function closeTemplateModal() {
+            document.getElementById('templateModal').style.display = 'none';
+        }
+
+        function resetForm() {
+            document.getElementById('templateId').value = '';
+            document.getElementById('templateCode').value = '';
+            document.getElementById('templateNameInput').value = '';
+            document.getElementById('templateDescription').value = '';
+            document.getElementById('templateFile').value = '';
+            document.getElementById('fileInfo').textContent = '支持 Excel 文件格式 (.xls, .xlsx)';
+        }
+
+        function fillForm(template) {
+            document.getElementById('templateId').value = template.id;
+            document.getElementById('templateCode').value = template.code;
+            document.getElementById('templateNameInput').value = template.name;
+            document.getElementById('templateDescription').value = template.description || '';
+            document.getElementById('fileInfo').textContent = `当前文件: ${template.fileName}`;
+        }
+
+        function saveTemplate(event) {
+            event.preventDefault();
+
+            const formData = new FormData();
+            formData.append('code', document.getElementById('templateCode').value);
+            formData.append('name', document.getElementById('templateNameInput').value);
+            formData.append('description', document.getElementById('templateDescription').value);
+            
+            const fileInput = document.getElementById('templateFile');
+            if (fileInput.files.length > 0) {
+                formData.append('file', fileInput.files[0]);
+            }
+
+            let url = '/templates/create';
+            if (currentTemplateId) {
+                url = '/templates/update';
+                formData.append('id', currentTemplateId);
+            }
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                },
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showMessage(data.message, 'success');
+                        closeTemplateModal();
+                        getTemplates(currentPage, searchName);
+                    } else {
+                        showMessage('操作失败: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('保存模板失败:', error);
+                    showMessage('保存模板失败，请检查网络连接', 'error');
+                });
+        }
+
+        function exportTemplate(id) {
+            window.open(`/templates/export/${id}?token=${authToken}`, '_blank');
+        }
+
+        function deleteTemplate(id) {
+            if (confirm('确定要删除该模板吗？')) {
+                fetch(`/templates/delete/${id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showMessage(data.message, 'success');
+                            getTemplates(currentPage, searchName);
+                        } else {
+                            showMessage('操作失败: ' + data.message, 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('删除模板失败:', error);
+                        showMessage('删除模板失败，请检查网络连接', 'error');
+                    });
+            }
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = 'message message-' + type;
+            messageDiv.style.display = 'block';
+
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('templateModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

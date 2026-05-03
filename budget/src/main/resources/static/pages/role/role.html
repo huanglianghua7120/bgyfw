@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>角色管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .search-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+        }
+
+        .table-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 90%;
+            max-width: 900px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .message-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .menu-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .menu-section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .menu-tree {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+        }
+
+        .menu-node {
+            margin: 5px 0;
+        }
+
+        .menu-node-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        .menu-node-content:hover {
+            background-color: #f5f7fa;
+        }
+
+        .menu-children {
+            margin-left: 25px;
+            border-left: 1px dashed #ddd;
+            padding-left: 10px;
+        }
+
+        .toggle-icon {
+            cursor: pointer;
+            font-size: 12px;
+            width: 16px;
+            text-align: center;
+        }
+
+        .menu-checkbox {
+            margin-right: 5px;
+        }
+
+        .role-name {
+            font-weight: bold;
+        }
+
+        .role-code {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">角色管理</h1>
+            <button class="btn btn-primary" onclick="openAddRoleModal()">添加角色</button>
+        </div>
+
+        <div class="search-container">
+            <form class="search-form" onsubmit="searchRoles(event)">
+                <div class="form-group">
+                    <label for="roleName">角色名称</label>
+                    <input type="text" id="roleName" placeholder="请输入角色名称">
+                </div>
+                <div class="form-group" style="align-self: flex-end;">
+                    <button type="submit" class="btn btn-primary">搜索</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetSearch()">重置</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="message" class="message" style="display: none;"></div>
+
+        <div class="table-container">
+            <table id="roleTable">
+                <thead>
+                    <tr>
+                        <th>角色编码</th>
+                        <th>角色名称</th>
+                        <th>描述</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="roleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">添加角色</h2>
+                <span class="close" onclick="closeRoleModal()">&times;</span>
+            </div>
+            <form id="roleForm" onsubmit="saveRole(event)">
+                <input type="hidden" id="roleId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="roleCodeInput">角色编码 <span style="color: red;">*</span></label>
+                        <input type="text" id="roleCodeInput">
+                    </div>
+                    <div class="form-group">
+                        <label for="roleNameInput">角色名称 <span style="color: red;">*</span></label>
+                        <input type="text" id="roleNameInput">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="roleDescInput">描述</label>
+                    <textarea id="roleDescInput" rows="3"></textarea>
+                </div>
+
+                <div class="menu-section" id="menuSection">
+                    <div class="menu-section-title">菜单权限</div>
+                    <div class="menu-tree" id="menuTreeContainer">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeRoleModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentRoleId = null;
+        let allMenus = [];
+        let selectedMenuCodes = new Set();
+        let expandedMenus = new Set();
+        let authToken = null;
+
+        window.onload = function() {
+            authToken = localStorage.getItem('token');
+            getRoles();
+            getAllMenus();
+        };
+
+        function getRoles() {
+            fetch('/roles/list', {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        renderRoleList(data.roleList);
+                    } else {
+                        showMessage('获取角色列表失败: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('获取角色列表失败:', error);
+                    showMessage('获取角色列表失败，请检查网络连接', 'error');
+                });
+        }
+
+        function getAllMenus() {
+            fetch('/menus/tree', {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        allMenus = data.menuTree;
+                        renderMenuTreeForEdit();
+                    } else {
+                        showMessage('获取菜单树失败: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('获取菜单树失败:', error);
+                    showMessage('获取菜单树失败，请检查网络连接', 'error');
+                });
+        }
+
+        function renderRoleList(roles) {
+            const tbody = document.querySelector('#roleTable tbody');
+            tbody.innerHTML = '';
+
+            roles.forEach(role => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="role-name">${role.code}</div>
+                    </td>
+                    <td>${role.name}</td>
+                    <td>${role.description || '-'}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="openEditRoleModal(${role.id})">编辑</button>
+                            <button class="btn btn-danger" onclick="deleteRole(${role.id})" ${role.code === 'ROLE_ADMIN' ? 'disabled' : ''}>删除</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function searchRoles(event) {
+            event.preventDefault();
+            getRoles();
+        }
+
+        function resetSearch() {
+            document.getElementById('roleName').value = '';
+            getRoles();
+        }
+
+        function openAddRoleModal() {
+            currentRoleId = null;
+            document.getElementById('modalTitle').textContent = '添加角色';
+            document.getElementById('roleId').value = '';
+            document.getElementById('roleCodeInput').value = '';
+            document.getElementById('roleNameInput').value = '';
+            document.getElementById('roleDescInput').value = '';
+            document.getElementById('roleCodeInput').disabled = false;
+
+            selectedMenuCodes = new Set();
+            expandedMenus = new Set();
+            renderMenuTreeForEdit();
+            checkAllMenuCheckboxes();
+
+            document.getElementById('roleModal').style.display = 'block';
+        }
+
+        function openEditRoleModal(id) {
+            currentRoleId = id;
+            document.getElementById('modalTitle').textContent = '编辑角色';
+            document.getElementById('roleCodeInput').disabled = true;
+
+            fetch(`/roles/get/${id}`, {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const role = data.role;
+                        document.getElementById('roleId').value = role.id;
+                        document.getElementById('roleCodeInput').value = role.code;
+                        document.getElementById('roleNameInput').value = role.name;
+                        document.getElementById('roleDescInput').value = role.description || '';
+
+                        return fetch(`/roles/menus/${role.code}`, {
+                            headers: {
+                                'Authorization': 'Bearer ' + authToken
+                            }
+                        });
+                    } else {
+                        throw new Error(data.message);
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        selectedMenuCodes = new Set(data.menuCodes || []);
+                        expandedMenus = new Set(selectedMenuCodes);
+
+                        allMenus.forEach(menu => {
+                            expandParentMenus(menu);
+                        });
+
+                        renderMenuTreeForEdit();
+                        checkAllMenuCheckboxes();
+                        document.getElementById('roleModal').style.display = 'block';
+                    } else {
+                        throw new Error(data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('获取角色详情失败:', error);
+                    showMessage('获取角色详情失败: ' + error.message, 'error');
+                });
+        }
+
+        function expandParentMenus(menu) {
+            if (selectedMenuCodes.has(menu.code)) {
+                if (menu.parentCode) {
+                    expandedMenus.add(menu.parentCode);
+                    const parentMenu = findMenuByCode(menu.parentCode, allMenus);
+                    if (parentMenu) {
+                        expandParentMenus(parentMenu);
+                    }
+                }
+            }
+        }
+
+        function findMenuByCode(menuCode, menus) {
+            for (const menu of menus) {
+                if (menu.code === menuCode) {
+                    return menu;
+                }
+                if (menu.subMenus) {
+                    const found = findMenuByCode(menuCode, menu.subMenus);
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
+
+        function closeRoleModal() {
+            document.getElementById('roleModal').style.display = 'none';
+        }
+
+        function renderMenuTreeForEdit() {
+            const container = document.getElementById('menuTreeContainer');
+            container.innerHTML = '';
+            allMenus.forEach(menu => {
+                const menuNode = createMenuNodeForEdit(menu);
+                container.appendChild(menuNode);
+            });
+        }
+
+        function createMenuNodeForEdit(menu) {
+            const node = document.createElement('div');
+            node.className = 'menu-node';
+
+            const content = document.createElement('div');
+            content.className = 'menu-node-content';
+
+            const hasChildren = menu.subMenus && menu.subMenus.length > 0;
+
+            if (hasChildren) {
+                const toggleIcon = document.createElement('span');
+                toggleIcon.className = 'toggle-icon';
+                toggleIcon.textContent = expandedMenus.has(menu.code) ? '▼' : '▶';
+                toggleIcon.onclick = () => toggleMenuVisibility(menu.code);
+                content.appendChild(toggleIcon);
+            } else {
+                const spacer = document.createElement('span');
+                spacer.style.width = '16px';
+                content.appendChild(spacer);
+            }
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'menu-checkbox';
+            checkbox.value = menu.code;
+            checkbox.checked = selectedMenuCodes.has(menu.code);
+            checkbox.onchange = () => toggleMenuSelection(menu);
+            content.appendChild(checkbox);
+
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = menu.name;
+            content.appendChild(nameSpan);
+
+            node.appendChild(content);
+
+            if (hasChildren) {
+                const children = document.createElement('div');
+                children.className = 'menu-children';
+                children.style.display = expandedMenus.has(menu.code) ? 'block' : 'none';
+                menu.subMenus.forEach(subMenu => {
+                    children.appendChild(createMenuNodeForEdit(subMenu));
+                });
+                node.appendChild(children);
+            }
+
+            return node;
+        }
+
+        function toggleMenuVisibility(menuCode) {
+            if (expandedMenus.has(menuCode)) {
+                expandedMenus.delete(menuCode);
+            } else {
+                expandedMenus.add(menuCode);
+            }
+            renderMenuTreeForEdit();
+            checkAllMenuCheckboxes();
+        }
+
+        function toggleMenuSelection(menu) {
+            const checkbox = document.querySelector(`input.menu-checkbox[value="${menu.code}"]`);
+            if (!checkbox) return;
+
+            if (checkbox.checked) {
+                selectedMenuCodes.add(menu.code);
+                addChildMenus(menu);
+                expandParentMenus(menu);
+            } else {
+                selectedMenuCodes.delete(menu.code);
+                removeChildMenus(menu);
+            }
+
+            renderMenuTreeForEdit();
+        }
+
+        function addChildMenus(menu) {
+            if (menu.subMenus) {
+                menu.subMenus.forEach(subMenu => {
+                    selectedMenuCodes.add(subMenu.code);
+                    addChildMenus(subMenu);
+                });
+            }
+        }
+
+        function removeChildMenus(menu) {
+            if (menu.subMenus) {
+                menu.subMenus.forEach(subMenu => {
+                    selectedMenuCodes.delete(subMenu.code);
+                    removeChildMenus(subMenu);
+                });
+            }
+        }
+
+        function checkAllMenuCheckboxes() {
+            document.querySelectorAll('.menu-checkbox').forEach(checkbox => {
+                checkbox.checked = selectedMenuCodes.has(checkbox.value);
+            });
+        }
+
+        function saveRole(event) {
+            event.preventDefault();
+
+            const role = {
+                id: document.getElementById('roleId').value,
+                code: document.getElementById('roleCodeInput').value,
+                name: document.getElementById('roleNameInput').value,
+                description: document.getElementById('roleDescInput').value
+            };
+
+            if (!role.code || !role.name) {
+                showMessage('请填写必填项', 'error');
+                return;
+            }
+
+            const url = currentRoleId ? '/roles/update' : '/roles/create';
+            const method = 'POST';
+
+            fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + authToken
+                },
+                body: JSON.stringify(role)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const roleCode = role.code;
+
+                    return fetch('/roles/assign/menus', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + authToken
+                        },
+                        body: JSON.stringify({
+                            roleCode: roleCode,
+                            menuCodes: Array.from(selectedMenuCodes)
+                        })
+                    });
+                } else {
+                    throw new Error(data.message);
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('保存成功', 'success');
+                    closeRoleModal();
+                    getRoles();
+                } else {
+                    throw new Error(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('保存失败:', error);
+                showMessage('保存失败: ' + error.message, 'error');
+            });
+        }
+
+        function deleteRole(id) {
+            if (!confirm('确定要删除该角色吗？')) {
+                return;
+            }
+
+            fetch(`/roles/delete/${id}`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('删除成功', 'success');
+                    getRoles();
+                } else {
+                    showMessage('删除失败: ' + data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('删除失败:', error);
+                showMessage('删除失败，请检查网络连接', 'error');
+            });
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = 'message message-' + type;
+            messageDiv.style.display = 'block';
+
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('roleModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

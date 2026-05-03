@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>能源预算管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .left-menu {
+            width: 200px;
+            background-color: #2c3e50;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-header {
+            padding: 20px;
+            background-color: #1a252f;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .menu-search {
+            padding: 10px 15px;
+            background-color: #1a252f;
+            border-bottom: 1px solid #34495e;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #34495e;
+            border-radius: 4px;
+            background-color: #2c3e50;
+            color: white;
+            font-size: 14px;
+        }
+
+        .search-input::placeholder {
+            color: #95a5a6;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .menu-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .menu-item:hover {
+            background-color: #34495e;
+            border-left-color: #3498db;
+        }
+
+        .menu-item.active {
+            background-color: #34495e;
+            border-left-color: #3498db;
+        }
+
+        .sub-menu {
+            display: none;
+            background-color: #1a252f;
+        }
+
+        .sub-menu.show {
+            display: block;
+        }
+
+        .sub-menu-item {
+            padding: 12px 20px 12px 40px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .sub-menu-item:hover {
+            background-color: #2c3e50;
+        }
+
+        .right-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #ecf0f1;
+        }
+
+        .tabs-container {
+            background-color: #fff;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            height: 40px;
+        }
+
+        .tab {
+            padding: 8px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            color: #666;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab:hover {
+            color: #3498db;
+        }
+
+        .tab.active {
+            color: #3498db;
+            border-bottom-color: #3498db;
+        }
+
+        .tab-close {
+            margin-left: 5px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .tab-close:hover {
+            color: #e74c3c;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .home-content {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .quick-entry {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .quick-entry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .quick-entry-item {
+            background-color: #3498db;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-entry-item:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .quick-entry-item:nth-child(2) {
+            background-color: #2ecc71;
+        }
+
+        .quick-entry-item:nth-child(2):hover {
+            background-color: #27ae60;
+        }
+
+        .quick-entry-item:nth-child(3) {
+            background-color: #e74c3c;
+        }
+
+        .quick-entry-item:nth-child(3):hover {
+            background-color: #c0392b;
+        }
+
+        .quick-entry-item:nth-child(4) {
+            background-color: #f39c12;
+        }
+
+        .quick-entry-item:nth-child(4):hover {
+            background-color: #d68910;
+        }
+
+        .quick-entry-item:nth-child(5) {
+            background-color: #9b59b6;
+        }
+
+        .quick-entry-item:nth-child(5):hover {
+            background-color: #8e44ad;
+        }
+
+        .quick-entry-item:nth-child(6) {
+            background-color: #1abc9c;
+        }
+
+        .quick-entry-item:nth-child(6):hover {
+            background-color: #16a085;
+        }
+
+        .todo-list {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            overflow: auto;
+        }
+
+        .todo-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .todo-table th,
+        .todo-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .todo-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .todo-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .todo-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .todo-status.pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .todo-status.processing {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .page-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: white;
+        }
+
+        .user-info {
+            padding: 15px;
+            background-color: #1a252f;
+            text-align: center;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="left-menu">
+            <div class="menu-header">能源预算管理系统</div>
+            <div class="menu-search">
+                <input type="text" class="search-input" placeholder="搜索菜单..." onkeyup="searchMenus(event)">
+            </div>
+            <div class="menu-list" id="menuList">
+                <!-- 菜单将通过JavaScript动态生成 -->
+            </div>
+            <div class="user-info">
+                欢迎，<span id="username">用户</span>
+                <div style="margin-top: 10px;"><button onclick="logout()" style="background-color: #3498db; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px;">登出</button></div>
+            </div>
+        </div>
+
+        <div class="right-content">
+            <div class="tabs-container" id="tabsContainer">
+            </div>
+            <div class="content-area" id="contentArea">
+                <div class="home-content" id="homeContent">
+                    <div class="quick-entry">
+                        <div class="section-title">快速入口</div>
+                        <div class="quick-entry-grid">
+                            <div class="quick-entry-item" onclick="openPage('budget', '预算编制', event)">
+                                <div>📊</div>
+                                <div>预算编制</div>
+                            </div>
+                            <div class="quick-entry-item" onclick="openPage('audit', '预算审核', event)">
+                                <div>✅</div>
+                                <div>预算审核</div>
+                            </div>
+                            <div class="quick-entry-item" onclick="openPage('energyAnalysis', '能耗分析', event)">
+                                <div>📈</div>
+                                <div>能耗分析</div>
+                            </div>
+                            <div class="quick-entry-item" onclick="openPage('costAnalysis', '成本分析', event)">
+                                <div>💰</div>
+                                <div>成本分析</div>
+                            </div>
+                            <div class="quick-entry-item" onclick="openPage('budgetReport', '预算报表', event)">
+                                <div>📄</div>
+                                <div>预算报表</div>
+                            </div>
+                            <div class="quick-entry-item" onclick="openPage('manualInput', '数据录入', event)">
+                                <div>✏️</div>
+                                <div>数据录入</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="todo-list">
+                        <div class="section-title">个人待办列表</div>
+                        <table class="todo-table">
+                            <thead>
+                                <tr>
+                                    <th>待办事项</th>
+                                    <th>类型</th>
+                                    <th>创建时间</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody id="todoTableBody">
+                                <tr>
+                                    <td>2024年Q1能源预算审批</td>
+                                    <td>预算审核</td>
+                                    <td>2024-01-15</td>
+                                    <td><span class="todo-status pending">待处理</span></td>
+                                </tr>
+                                <tr>
+                                    <td>能源消耗数据核对</td>
+                                    <td>数据采集</td>
+                                    <td>2024-01-14</td>
+                                    <td><span class="todo-status processing">处理中</span></td>
+                                </tr>
+                                <tr>
+                                    <td>年度能耗分析报告</td>
+                                    <td>数据分析</td>
+                                    <td>2024-01-10</td>
+                                    <td><span class="todo-status pending">待处理</span></td>
+                                </tr>
+                                <tr>
+                                    <td>设备能耗监控配置</td>
+                                    <td>系统设置</td>
+                                    <td>2024-01-08</td>
+                                    <td><span class="todo-status pending">待处理</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tabs = [];
+        let activeTabId = 'home';
+        let originalMenus = []; // 存储原始菜单数据
+
+        // 页面加载时检查登录状态
+        window.onload = function() {
+            checkLoginStatus();
+        };
+
+        function checkLoginStatus() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            fetch('/api/auth/checkLogin', {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.loggedIn) {
+                    localStorage.removeItem('token');
+                    window.location.href = '/login.html';
+                } else {
+                    document.getElementById('username').textContent = data.name || data.username;
+                    loadMenus();
+                }
+            })
+            .catch(error => {
+                console.error('检查登录状态失败:', error);
+                window.location.href = '/login.html';
+            });
+        }
+
+        function loadMenus() {
+            const token = localStorage.getItem('token');
+            fetch('/menus/tree/byuser', {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    originalMenus = data.menuTree;
+                    renderMenuTree(data.menuTree);
+                } else {
+                    console.error('获取菜单数据失败:', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('获取菜单数据失败:', error);
+            });
+        }
+
+        // 搜索菜单
+        function searchMenus(event) {
+            const searchTerm = event.target.value.toLowerCase();
+            
+            if (!searchTerm) {
+                // 如果搜索词为空，显示所有菜单
+                renderMenuTree(originalMenus);
+                return;
+            }
+            
+            // 筛选匹配的菜单
+            const filteredMenus = filterMenus(originalMenus, searchTerm);
+            renderMenuTree(filteredMenus);
+        }
+
+        // 递归筛选菜单
+        function filterMenus(menus, searchTerm) {
+            return menus.map(menu => {
+                // 创建菜单副本，避免修改原始数据
+                const menuCopy = {...menu};
+                
+                // 检查当前菜单是否匹配
+                let isMatch = menuCopy.name.toLowerCase().includes(searchTerm) || 
+                              (menuCopy.code && menuCopy.code.toLowerCase().includes(searchTerm));
+                
+                // 如果有子菜单，递归筛选
+                if (menuCopy.subMenus && menuCopy.subMenus.length > 0) {
+                    const filteredSubMenus = filterMenus(menuCopy.subMenus, searchTerm);
+                    if (filteredSubMenus.length > 0) {
+                        menuCopy.subMenus = filteredSubMenus;
+                        isMatch = true; // 如果子菜单匹配，当前菜单也应该显示
+                    } else {
+                        menuCopy.subMenus = []; // 清空不匹配的子菜单
+                    }
+                }
+                
+                return { ...menuCopy, isMatch };
+            }).filter(menu => menu.isMatch).map(({ isMatch, ...menu }) => menu);
+        }
+
+        // 渲染菜单树
+        function renderMenuTree(menus) {
+            const menuList = document.getElementById('menuList');
+            menuList.innerHTML = '';
+
+            menus.forEach(menu => {
+                // 创建主菜单项
+                const menuItem = document.createElement('div');
+                menuItem.className = 'menu-item';
+                
+                // 根据是否有子菜单绑定不同的点击事件
+                if (menu.subMenus && menu.subMenus.length > 0) {
+                    menuItem.onclick = function() { toggleSubMenu(this); };
+                } else {
+                    menuItem.onclick = function() { openMenuPage(menu); };
+                }
+                
+                menuItem.innerHTML = `
+                    ${menu.icon ? `<i class="fas fa-${menu.icon}"></i>` : ''}
+                    <span>${menu.name}</span>
+                `;
+                menuList.appendChild(menuItem);
+
+                // 如果有子菜单，创建子菜单项
+                if (menu.subMenus && menu.subMenus.length > 0) {
+                    const subMenuContainer = document.createElement('div');
+                    subMenuContainer.className = 'sub-menu';
+
+                    menu.subMenus.forEach(subMenuItemData => {
+                        const subMenuItem = document.createElement('div');
+                        subMenuItem.className = 'sub-menu-item';
+                        subMenuItem.onclick = function(event) { 
+                            event.stopPropagation();
+                            openMenuPage(subMenuItemData);
+                        };
+                        subMenuItem.innerHTML = `
+                            ${subMenuItemData.icon ? `<i class="fas fa-${subMenuItemData.icon}"></i>` : ''}
+                            <span>${subMenuItemData.name}</span>
+                        `;
+                        subMenuContainer.appendChild(subMenuItem);
+                    });
+
+                    menuList.appendChild(subMenuContainer);
+                }
+            });
+        }
+
+        // 打开菜单页面
+        function openMenuPage(menu) {
+            // 根据菜单路径确定页面ID
+            let pageId = menu.code.toLowerCase().replace('menu_', '');
+            openPage(pageId, menu.name);
+        }
+
+        function logout() {
+            const token = localStorage.getItem('token');
+            fetch('/api/auth/logout', {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('loggedIn');
+                    localStorage.removeItem('username');
+                    localStorage.removeItem('name');
+                    window.location.href = '/login.html';
+                }
+            })
+            .catch(error => {
+                console.error('登出失败:', error);
+                localStorage.removeItem('token');
+                window.location.href = '/login.html';
+            });
+        }
+
+        function toggleSubMenu(element) {
+            const subMenu = element.nextElementSibling;
+            subMenu.classList.toggle('show');
+
+            document.querySelectorAll('.menu-item').forEach(item => {
+                if (item !== element) {
+                    item.classList.remove('active');
+                }
+            });
+            element.classList.toggle('active');
+        }
+
+        function openPage(pageId, pageName, event) {
+            if (event) {
+                event.stopPropagation();
+            }
+
+            const existingTab = tabs.find(tab => tab.id === pageId);
+            if (existingTab) {
+                switchTab(pageId);
+                return;
+            }
+
+            tabs.push({ id: pageId, name: pageName });
+            renderTabs();
+            switchTab(pageId);
+        }
+
+        function switchTab(tabId) {
+            activeTabId = tabId;
+
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            const activeTab = document.querySelector(`.tab[data-id="${tabId}"]`);
+            if (activeTab) {
+                activeTab.classList.add('active');
+            }
+
+            if (tabId === 'home') {
+                document.getElementById('homeContent').style.display = 'flex';
+                const iframes = document.querySelectorAll('.page-frame');
+                iframes.forEach(iframe => iframe.remove());
+            } else {
+                document.getElementById('homeContent').style.display = 'none';
+                let iframe = document.querySelector(`#contentArea .page-frame[data-page="${tabId}"]`);
+                if (!iframe) {
+                    iframe = document.createElement('iframe');
+                    iframe.className = 'page-frame';
+                    iframe.setAttribute('data-page', tabId);
+                    // 根据页面ID设置不同的路径
+                    let pagePath = '';
+                    if (tabId === 'users') {
+                        pagePath = `/pages/user/user.html`;
+                    } else if (tabId === 'roles') {
+                        pagePath = `/pages/role/role.html`;
+                    } else if (tabId === 'menus') {
+                        pagePath = `/pages/menu/menu.html`;
+                    } else if (tabId === 'permissions') {
+                        pagePath = `/pages/auth/permission.html`;
+                    } else if (tabId === 'settings') {
+                        pagePath = `/pages/settings/settings.html`;
+                    } else if (tabId === 'data_template') {
+                        pagePath = `/pages/data/template.html`;
+                    } else {
+                        pagePath = `/pages/${tabId}.html`;
+                    }
+                    iframe.src = pagePath;
+                    document.getElementById('contentArea').appendChild(iframe);
+                }
+                const iframes = document.querySelectorAll('.page-frame');
+                iframes.forEach(f => f.style.display = 'none');
+                iframe.style.display = 'block';
+            }
+        }
+
+        function closeTab(tabId, event) {
+            if (event) {
+                event.stopPropagation();
+            }
+
+            const tabIndex = tabs.findIndex(tab => tab.id === tabId);
+            if (tabIndex > -1) {
+                tabs.splice(tabIndex, 1);
+            }
+
+            const iframe = document.querySelector(`#contentArea .page-frame[data-page="${tabId}"]`);
+            if (iframe) {
+                iframe.remove();
+            }
+
+            renderTabs();
+
+            if (activeTabId === tabId) {
+                if (tabs.length > 0) {
+                    const newActiveTab = tabs[Math.min(tabIndex, tabs.length - 1)];
+                    switchTab(newActiveTab.id);
+                } else {
+                    switchTab('home');
+                }
+            }
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('tabsContainer');
+            container.innerHTML = `
+                <div class="tab ${activeTabId === 'home' ? 'active' : ''}" data-id="home" onclick="switchTab('home')">
+                    首页
+                </div>
+                ${tabs.map(tab => `
+                    <div class="tab ${activeTabId === tab.id ? 'active' : ''}" data-id="${tab.id}" onclick="switchTab('${tab.id}')">
+                        ${tab.name}
+                        <span class="tab-close" onclick="closeTab('${tab.id}', event)">×</span>
+                    </div>
+                `).join('')}
+            `;
+        }
+    </script>
+</body>
+</html>

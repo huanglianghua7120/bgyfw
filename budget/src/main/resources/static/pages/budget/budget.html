@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>预算编制</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .search-form {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        input[type="text"], select, input[type="number"] {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 120px;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #45a049;
+        }
+
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #da190b;
+        }
+
+        .btn-secondary {
+            background-color: #607D8B;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #546E7A;
+        }
+
+        .btn-export {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .btn-export:hover {
+            background-color: #1976D2;
+        }
+
+        .btn-template {
+            background-color: #FF9800;
+            color: white;
+        }
+
+        .btn-template:hover {
+            background-color: #F57C00;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-buttons button {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            gap: 10px;
+        }
+
+        .pagination button {
+            padding: 6px 12px;
+        }
+
+        .pagination span {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .modal-form .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .modal-form label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .modal-form input, .modal-form select, .modal-form textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .modal-form textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-draft {
+            background-color: #FFF3E0;
+            color: #E65100;
+        }
+
+        .status-submit {
+            background-color: #E3F2FD;
+            color: #1976D2;
+        }
+
+        .status-approve {
+            background-color: #E8F5E9;
+            color: #388E3C;
+        }
+
+        .status-reject {
+            background-color: #FFEBEE;
+            color: #C62828;
+        }
+
+        /* 模板选择下拉框样式 */
+        .template-select-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .template-select {
+            width: 200px;
+        }
+
+        .template-search-box {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 100;
+        }
+
+        .template-search-box.active {
+            display: block;
+        }
+
+        .template-search-box input {
+            width: 100%;
+            padding: 8px;
+            border: none;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .template-search-box ul {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .template-search-box li {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+
+        .template-search-box li:hover {
+            background-color: #f5f5f5;
+        }
+
+        .template-search-box li:last-child {
+            border-bottom: none;
+        }
+
+        .template-search-box .no-result {
+            padding: 10px;
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .template-info {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .export-disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .export-disabled:hover {
+            background-color: #2196F3;
+        }
+
+        .current-template {
+            font-size: 12px;
+            color: #666;
+            margin-left: 10px;
+        }
+
+        .current-template .value {
+            color: #4CAF50;
+            font-weight: 500;
+        }
+
+        .pagination-btn {
+            padding: 4px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+            color: #666;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background-color: #f5f5f5;
+            border-color: #ccc;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>预算编制</h1>
+        
+        <div class="header">
+            <div class="search-form">
+                <div class="form-group">
+                    <label>预算名称</label>
+                    <input type="text" id="searchName" placeholder="输入预算名称">
+                </div>
+                <div class="form-group">
+                    <label>部门编码</label>
+                    <input type="text" id="searchDeptCode" placeholder="输入部门编码">
+                </div>
+                <div class="form-group">
+                    <label>预算年度</label>
+                    <input type="text" id="searchYear" placeholder="如：2024">
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select id="searchStatus">
+                        <option value="">全部</option>
+                        <option value="1">草稿</option>
+                        <option value="2">提交审核</option>
+                        <option value="3">审核通过</option>
+                        <option value="4">审核驳回</option>
+                    </select>
+                </div>
+                <button class="btn-secondary" onclick="searchBudget()">查询</button>
+                <button class="btn-primary" onclick="openCreateModal()">新增</button>
+            </div>
+        </div>
+
+        <!-- 模板选择区域 -->
+        <div class="header" style="margin-bottom: 15px;">
+            <div class="template-select-container">
+                <div class="form-group">
+                    <label>模块:</label>
+                    <input type="text" id="templateInput" class="template-select" placeholder="选择模板..." readonly>
+                </div>
+                <button class="btn-template" onclick="openTemplateModal()">选择模板</button>
+                <span class="current-template">当前模板: <span id="currentTemplateName" class="value">未关联</span></span>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-export" id="exportBtn" onclick="exportAllBudget()" style="display: none;">导出全部</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="budgetTable">
+                <thead>
+                    <tr>
+                        <th>编码</th>
+                        <th>名称</th>
+                        <th>部门</th>
+                        <th>预算年度</th>
+                        <th>预算月份</th>
+                        <th>类别</th>
+                        <th>金额</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="budgetTableBody">
+                </tbody>
+            </table>
+            
+            <div class="pagination" id="pagination">
+                <button onclick="prevPage()" id="prevBtn">上一页</button>
+                <span id="pageInfo">第 1 页 / 共 1 页</span>
+                <button onclick="nextPage()" id="nextBtn">下一页</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建/编辑弹窗 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2 id="modalTitle">新增预算</h2>
+            <form class="modal-form" id="budgetForm">
+                <input type="hidden" id="formId">
+                <div class="form-group">
+                    <label>预算编码 *</label>
+                    <input type="text" id="formCode" required placeholder="请输入预算编码">
+                </div>
+                <div class="form-group">
+                    <label>预算名称 *</label>
+                    <input type="text" id="formName" required placeholder="请输入预算名称">
+                </div>
+                <div class="form-group">
+                    <label>部门编码</label>
+                    <input type="text" id="formDeptCode" placeholder="请输入部门编码">
+                </div>
+                <div class="form-group">
+                    <label>部门名称</label>
+                    <input type="text" id="formDeptName" placeholder="请输入部门名称">
+                </div>
+                <div class="form-group">
+                    <label>预算年度 *</label>
+                    <input type="text" id="formBudgetYear" required placeholder="如：2024">
+                </div>
+                <div class="form-group">
+                    <label>预算月份</label>
+                    <input type="text" id="formBudgetMonth" placeholder="如：01">
+                </div>
+                <div class="form-group">
+                    <label>预算类别</label>
+                    <input type="text" id="formItemCategory" placeholder="请输入预算类别">
+                </div>
+                <div class="form-group">
+                    <label>金额</label>
+                    <input type="number" id="formAmount" step="0.01" placeholder="请输入金额">
+                </div>
+                <div class="form-group">
+                    <label>货币</label>
+                    <input type="text" id="formCurrency" placeholder="CNY" value="CNY">
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="formDescription" placeholder="请输入备注"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select id="formStatus">
+                        <option value="1">草稿</option>
+                        <option value="2">提交审核</option>
+                        <option value="3">审核通过</option>
+                        <option value="4">审核驳回</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 模板选择弹窗 -->
+    <div class="modal-overlay" id="templateModalOverlay">
+        <div class="modal" style="max-width: 600px;">
+            <h2>选择模板</h2>
+            <div class="template-select-container" style="margin-bottom: 15px; flex-direction: column; align-items: flex-start; width: 100%;">
+                <input type="text" id="templateSearchInput" placeholder="搜索模板名称或文件名..." style="width: 100%;">
+                <div id="templateTableWrapper" style="max-height: 280px; overflow-y: auto; margin-top: 10px; width: 100%; border: 1px solid #ddd; border-radius: 4px;">
+                    <table id="templateTable" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background-color: #f8f9fa;">
+                                <th style="padding: 10px; text-align: left; font-weight: 600; color: #333; border-bottom: 1px solid #ddd; font-size: 13px;">名称</th>
+                                <th style="padding: 10px; text-align: left; font-weight: 600; color: #333; border-bottom: 1px solid #ddd; font-size: 13px;">文件名</th>
+                                <th style="padding: 10px; text-align: left; font-weight: 600; color: #333; border-bottom: 1px solid #ddd; font-size: 13px;">大小</th>
+                                <th style="padding: 10px; text-align: left; font-weight: 600; color: #333; border-bottom: 1px solid #ddd; font-size: 13px;">创建时间</th>
+                            </tr>
+                        </thead>
+                        <tbody id="templateTableBody">
+                        </tbody>
+                    </table>
+                </div>
+                <!-- 分页区域 -->
+                <div id="templatePagination" class="pagination" style="justify-content: space-between; padding: 10px 0; border-top: 1px solid #eee; margin-top: 10px;">
+                    <div style="font-size: 12px; color: #666;">
+                        共 <span id="templateTotal">0</span> 条记录
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <button class="pagination-btn" onclick="prevTemplatePage()" id="templatePrevBtn" disabled>上一页</button>
+                        <span style="font-size: 12px; color: #666;">第 <span id="templateCurrentPage">1</span> / <span id="templateTotalPages">1</span> 页</span>
+                        <button class="pagination-btn" onclick="nextTemplatePage()" id="templateNextBtn" disabled>下一页</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeTemplateModal()">取消</button>
+                <button type="button" class="btn-primary" onclick="confirmTemplate()">确认选择</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let authToken = localStorage.getItem('token');
+        let currentPage = 1;
+        let totalPages = 1;
+        let templates = [];
+        let selectedTemplateCode = null;
+        let selectedTemplateName = null;
+        
+        // 模板分页变量
+        let templateCurrentPage = 1;
+        let templateTotalPages = 1;
+        let templateTotal = 0;
+        let templateSearchKeyword = '';
+
+        // 页面加载时查询数据
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBudgetList();
+            loadCurrentTemplate();
+        });
+
+        // 查询预算列表
+        function loadBudgetList() {
+            let name = document.getElementById('searchName').value;
+            let deptCode = document.getElementById('searchDeptCode').value;
+            let year = document.getElementById('searchYear').value;
+            let status = document.getElementById('searchStatus').value;
+            
+            fetch('/budget/list?' + new URLSearchParams({
+                name: name || '',
+                deptCode: deptCode || '',
+                budgetYear: year || '',
+                status: status || '',
+                pageNum: currentPage,
+                pageSize: 10
+            }), {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderBudgetTable(data.data);
+                    totalPages = data.totalPages;
+                    document.getElementById('pageInfo').textContent = `第 ${currentPage} 页 / 共 ${totalPages} 页`;
+                    document.getElementById('prevBtn').disabled = currentPage <= 1;
+                    document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('查询失败:', error);
+                alert('查询失败');
+            });
+        }
+
+        // 渲染预算表格
+        function renderBudgetTable(data) {
+            let tbody = document.getElementById('budgetTableBody');
+            tbody.innerHTML = '';
+            
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;">暂无数据</td></tr>';
+                return;
+            }
+
+            data.forEach(item => {
+                let row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.code}</td>
+                    <td>${item.name}</td>
+                    <td>${item.deptName || item.deptCode || '-'}</td>
+                    <td>${item.budgetYear}</td>
+                    <td>${item.budgetMonth || '-'}</td>
+                    <td>${item.itemCategory || '-'}</td>
+                    <td>${item.currency || 'CNY'} ${item.amount || 0}</td>
+                    <td><span class="status-badge ${getStatusClass(item.status)}">${item.statusText}</span></td>
+                    <td class="action-buttons">
+                        <button class="btn-secondary" onclick="openEditModal(${item.id})">编辑</button>
+                        <button class="btn-danger" onclick="deleteBudget(${item.id})">删除</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // 获取状态样式类
+        function getStatusClass(status) {
+            switch (status) {
+                case 1: return 'status-draft';
+                case 2: return 'status-submit';
+                case 3: return 'status-approve';
+                case 4: return 'status-reject';
+                default: return '';
+            }
+        }
+
+        // 搜索
+        function searchBudget() {
+            currentPage = 1;
+            loadBudgetList();
+        }
+
+        // 分页
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                loadBudgetList();
+            }
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages) {
+                currentPage++;
+                loadBudgetList();
+            }
+        }
+
+        // 打开新增弹窗
+        function openCreateModal() {
+            document.getElementById('modalTitle').textContent = '新增预算';
+            document.getElementById('budgetForm').reset();
+            document.getElementById('formId').value = '';
+            document.getElementById('formCurrency').value = 'CNY';
+            document.getElementById('formStatus').value = '1';
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        // 打开编辑弹窗
+        function openEditModal(id) {
+            fetch('/budget/get/' + id, {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    let item = data.data;
+                    document.getElementById('modalTitle').textContent = '编辑预算';
+                    document.getElementById('formId').value = item.id;
+                    document.getElementById('formCode').value = item.code;
+                    document.getElementById('formName').value = item.name;
+                    document.getElementById('formDeptCode').value = item.deptCode || '';
+                    document.getElementById('formDeptName').value = item.deptName || '';
+                    document.getElementById('formBudgetYear').value = item.budgetYear;
+                    document.getElementById('formBudgetMonth').value = item.budgetMonth || '';
+                    document.getElementById('formItemCategory').value = item.itemCategory || '';
+                    document.getElementById('formAmount').value = item.amount || '';
+                    document.getElementById('formCurrency').value = item.currency || 'CNY';
+                    document.getElementById('formDescription').value = item.description || '';
+                    document.getElementById('formStatus').value = item.status || '1';
+                    document.getElementById('modalOverlay').classList.add('active');
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('获取失败:', error);
+                alert('获取失败');
+            });
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        // 提交表单
+        document.getElementById('budgetForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            let data = {
+                id: document.getElementById('formId').value ? parseInt(document.getElementById('formId').value) : null,
+                code: document.getElementById('formCode').value,
+                name: document.getElementById('formName').value,
+                deptCode: document.getElementById('formDeptCode').value,
+                deptName: document.getElementById('formDeptName').value,
+                budgetYear: document.getElementById('formBudgetYear').value,
+                budgetMonth: document.getElementById('formBudgetMonth').value,
+                itemCategory: document.getElementById('formItemCategory').value,
+                amount: document.getElementById('formAmount').value ? parseFloat(document.getElementById('formAmount').value) : 0,
+                currency: document.getElementById('formCurrency').value,
+                description: document.getElementById('formDescription').value,
+                status: parseInt(document.getElementById('formStatus').value)
+            };
+
+            let url = data.id ? '/budget/update' : '/budget/create';
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + authToken
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    closeModal();
+                    loadBudgetList();
+                } else {
+                    alert(result.message);
+                }
+            })
+            .catch(error => {
+                console.error('保存失败:', error);
+                alert('保存失败');
+            });
+        });
+
+        // 删除预算
+        function deleteBudget(id) {
+            if (!confirm('确定要删除这条预算吗？')) {
+                return;
+            }
+
+            fetch('/budget/delete/' + id, {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    loadBudgetList();
+                } else {
+                    alert(result.message);
+                }
+            })
+            .catch(error => {
+                console.error('删除失败:', error);
+                alert('删除失败');
+            });
+        }
+
+        // 加载模板列表（分页）
+        function loadTemplates(pageNum = 1, keyword = '') {
+            fetch('/templates/list?' + new URLSearchParams({
+                name: keyword,
+                pageNum: pageNum,
+                pageSize: 5
+            }), {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    templates = data.templateList || [];
+                    templateTotal = data.total || 0;
+                    templateCurrentPage = data.pageNum || 1;
+                    templateTotalPages = data.totalPages || 1;
+                    renderTemplateList(templates);
+                    updateTemplatePagination();
+                }
+            })
+            .catch(error => {
+                console.error('加载模板失败:', error);
+            });
+        }
+        
+        // 更新模板分页状态
+        function updateTemplatePagination() {
+            document.getElementById('templateTotal').textContent = templateTotal;
+            document.getElementById('templateCurrentPage').textContent = templateCurrentPage;
+            document.getElementById('templateTotalPages').textContent = templateTotalPages;
+            document.getElementById('templatePrevBtn').disabled = templateCurrentPage <= 1;
+            document.getElementById('templateNextBtn').disabled = templateCurrentPage >= templateTotalPages;
+        }
+        
+        // 模板分页：上一页
+        function prevTemplatePage() {
+            if (templateCurrentPage > 1) {
+                templateCurrentPage--;
+                loadTemplates(templateCurrentPage, templateSearchKeyword);
+            }
+        }
+        
+        // 模板分页：下一页
+        function nextTemplatePage() {
+            if (templateCurrentPage < templateTotalPages) {
+                templateCurrentPage++;
+                loadTemplates(templateCurrentPage, templateSearchKeyword);
+            }
+        }
+
+        // 加载当前关联的模板
+        function loadCurrentTemplate() {
+            fetch('/budget/currentTemplate', {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.data) {
+                    selectedTemplateCode = data.data.templateCode;
+                    selectedTemplateName = data.templateName || data.data.templateCode;
+                    document.getElementById('currentTemplateName').textContent = selectedTemplateName;
+                    document.getElementById('templateInput').value = selectedTemplateName;
+                    document.getElementById('exportBtn').style.display = 'inline-block';
+                } else {
+                    selectedTemplateCode = null;
+                    selectedTemplateName = null;
+                    document.getElementById('currentTemplateName').textContent = '未关联';
+                    document.getElementById('templateInput').value = '';
+                    document.getElementById('exportBtn').style.display = 'none';
+                }
+                loadBudgetList();
+            })
+            .catch(error => {
+                console.error('获取当前模板失败:', error);
+            });
+        }
+
+        // 打开模板选择弹窗
+        function openTemplateModal() {
+            templateCurrentPage = 1;
+            templateSearchKeyword = '';
+            document.getElementById('templateSearchInput').value = '';
+            loadTemplates(1, '');
+            document.getElementById('templateModalOverlay').classList.add('active');
+        }
+
+        // 关闭模板选择弹窗
+        function closeTemplateModal() {
+            document.getElementById('templateModalOverlay').classList.remove('active');
+        }
+
+        // 渲染模板列表（表格形式）
+        function renderTemplateList(data) {
+            let tbody = document.getElementById('templateTableBody');
+            tbody.innerHTML = '';
+            
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px; color: #999;">暂无模板</td></tr>';
+                return;
+            }
+
+            data.forEach(item => {
+                let tr = document.createElement('tr');
+                tr.style.cursor = 'pointer';
+                tr.style.borderBottom = '1px solid #eee';
+                tr.onmouseover = function() {
+                    tr.style.backgroundColor = '#f9f9f9';
+                };
+                tr.onmouseout = function() {
+                    tr.style.backgroundColor = tr.dataset.selected === 'true' ? '#E8F5E9' : '';
+                };
+                tr.dataset.code = item.code;
+                tr.dataset.name = item.name;
+                tr.dataset.selected = item.code === selectedTemplateCode ? 'true' : 'false';
+                tr.onclick = function() {
+                    selectedTemplateCode = item.code;
+                    selectedTemplateName = item.name;
+                    document.getElementById('templateInput').value = item.name;
+                    document.querySelectorAll('#templateTableBody tr').forEach(el => {
+                        el.style.backgroundColor = '';
+                        el.dataset.selected = 'false';
+                    });
+                    tr.style.backgroundColor = '#E8F5E9';
+                    tr.dataset.selected = 'true';
+                };
+                if (item.code === selectedTemplateCode) {
+                    tr.style.backgroundColor = '#E8F5E9';
+                }
+                
+                let createdAt = item.createdAt ? item.createdAt.split('T')[0] : '-';
+                
+                tr.innerHTML = `
+                    <td style="padding: 10px;">${item.name}</td>
+                    <td style="padding: 10px;">${item.fileName}</td>
+                    <td style="padding: 10px;">${item.fileSize || '-'}</td>
+                    <td style="padding: 10px;">${createdAt}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 模板搜索
+        let templateSearchTimeout = null;
+        document.getElementById('templateSearchInput').addEventListener('input', function() {
+            templateSearchKeyword = this.value;
+            clearTimeout(templateSearchTimeout);
+            templateSearchTimeout = setTimeout(function() {
+                templateCurrentPage = 1;
+                loadTemplates(1, templateSearchKeyword);
+            }, 300);
+        });
+
+        // 确认选择模板
+        function confirmTemplate() {
+            if (!selectedTemplateCode) {
+                alert('请先选择一个模板');
+                return;
+            }
+
+            fetch('/budget/associateTemplate?templateCode=' + selectedTemplateCode, {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    closeTemplateModal();
+                    loadCurrentTemplate();
+                } else {
+                    alert(result.message);
+                }
+            })
+            .catch(error => {
+                console.error('关联模板失败:', error);
+                alert('关联模板失败');
+            });
+        }
+
+        // 导出全部预算（根据查询条件）
+        function exportAllBudget() {
+            if (!selectedTemplateCode) {
+                alert('请先选择并关联模板');
+                return;
+            }
+            
+            let name = document.getElementById('searchName').value;
+            let deptCode = document.getElementById('searchDeptCode').value;
+            let year = document.getElementById('searchYear').value;
+            let status = document.getElementById('searchStatus').value;
+            
+            let params = new URLSearchParams({
+                name: name || '',
+                deptCode: deptCode || '',
+                budgetYear: year || '',
+                status: status || '',
+                token: authToken
+            });
+            
+            window.location.href = '/budget/exportAll?' + params.toString();
+        }
+    </script>
+</body>
+</html>

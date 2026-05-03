@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.budget.mapper.template.TemplateMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.budget.entity.template.Template">
+        <id column="id" property="id" />
+        <result column="code" property="code" />
+        <result column="name" property="name" />
+        <result column="description" property="description" />
+        <result column="file_path" property="filePath" />
+        <result column="file_name" property="fileName" />
+        <result column="file_size" property="fileSize" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM templates WHERE id = #{id}
+    </select>
+
+    <select id="findByCode" resultMap="BaseResultMap">
+        SELECT * FROM templates WHERE code = #{code}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM templates ORDER BY created_at DESC
+    </select>
+
+    <select id="findByPage" resultMap="BaseResultMap">
+        SELECT * FROM templates
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+        </where>
+        ORDER BY created_at DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM templates
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO templates (code, name, description, file_path, file_name, file_size, created_at, updated_at)
+        VALUES (#{code}, #{name}, #{description}, #{filePath}, #{fileName}, #{fileSize}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE templates
+        SET
+            name = #{name},
+            description = #{description},
+            file_path = #{filePath},
+            file_name = #{fileName},
+            file_size = #{fileSize},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM templates WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByCode">
+        DELETE FROM templates WHERE code = #{code}
+    </delete>
+
+    <select id="existsByCode" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM templates WHERE code = #{code}
+    </select>
+</mapper>

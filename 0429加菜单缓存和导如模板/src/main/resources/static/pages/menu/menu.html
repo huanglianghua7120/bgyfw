@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>菜单管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .form-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        input[type="text"] {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #45a049;
+        }
+
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+
+        .table-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .status-enabled {
+            color: green;
+        }
+
+        .status-disabled {
+            color: red;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-edit {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background-color: #0b7dda;
+        }
+
+        .btn-delete {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: #da190b;
+        }
+
+        .btn-status {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .btn-status:hover {
+            background-color: #e68a00;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 8px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .form-row {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .form-actions {
+            margin-top: 20px;
+            text-align: right;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .message-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>菜单管理</h1>
+        
+        <div class="header">
+            <div class="search-form">
+                <div class="form-group">
+                    <label for="menuName">菜单名称:</label>
+                    <input type="text" id="menuName" placeholder="请输入菜单名称">
+                </div>
+                <div class="form-group">
+                    <label for="menuCode">菜单编码:</label>
+                    <input type="text" id="menuCode" placeholder="请输入菜单编码">
+                </div>
+                <button class="btn-secondary" onclick="searchMenus()">搜索</button>
+                <button class="btn-secondary" onclick="resetSearch()">重置</button>
+            </div>
+            <button class="btn-primary" onclick="openAddMenuModal()">添加菜单</button>
+        </div>
+
+        <div id="message" class="message" style="display: none;"></div>
+
+        <div class="table-container">
+            <table id="menuTable">
+                <thead>
+                    <tr>
+                        <th>菜单编码</th>
+                        <th>菜单名称</th>
+                        <th>菜单路径</th>
+                        <th>图标</th>
+                        <th>父菜单</th>
+                        <th>排序</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 菜单列表将通过JavaScript动态生成 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 菜单编辑模态框 -->
+    <div id="menuModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeMenuModal()">&times;</span>
+            <h2 id="modalTitle">添加菜单</h2>
+            <form id="menuForm" onsubmit="saveMenu(event)">
+                <input type="hidden" id="menuId">
+                <div class="form-row">
+                    <label for="menuCodeInput">菜单编码 <span style="color: red;">*</span></label>
+                    <input type="text" id="menuCodeInput">
+                </div>
+                <div class="form-row">
+                    <label for="menuNameInput">菜单名称 <span style="color: red;">*</span></label>
+                    <input type="text" id="menuNameInput">
+                </div>
+                <div class="form-row">
+                    <label for="menuPathInput">菜单路径 <span style="color: red;">*</span></label>
+                    <input type="text" id="menuPathInput">
+                </div>
+                <div class="form-row">
+                    <label for="menuIconInput">菜单图标</label>
+                    <input type="text" id="menuIconInput" placeholder="例如: settings">
+                </div>
+                <div class="form-row">
+                    <label for="parentMenuSelect">父菜单</label>
+                    <select id="parentMenuSelect">
+                        <option value="">无（顶级菜单）</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label for="orderNumInput">排序</label>
+                    <input type="number" id="orderNumInput" value="0">
+                </div>
+                <div class="form-row">
+                    <label for="statusSelect">状态</label>
+                    <select id="statusSelect">
+                        <option value="1">显示</option>
+                        <option value="0">隐藏</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeMenuModal()">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentMenuId = null;
+        let authToken = null;
+
+        window.onload = function() {
+            authToken = localStorage.getItem('token');
+            getMenus();
+            loadParentMenus();
+        };
+
+        function getMenus(name, code) {
+            let url = '/menus/list';
+            const params = new URLSearchParams();
+            if (name) params.append('name', name);
+            if (code) params.append('code', code);
+            if (params.toString()) url += '?' + params.toString();
+
+            fetch(url, {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        renderMenuList(data.menuList);
+                    } else {
+                        showMessage('获取菜单列表失败: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('获取菜单列表失败:', error);
+                    showMessage('获取菜单列表失败，请检查网络连接', 'error');
+                });
+        }
+
+        function loadParentMenus() {
+            fetch('/menus/parent', {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const select = document.getElementById('parentMenuSelect');
+                        select.innerHTML = '<option value="">无（顶级菜单）</option>';
+                        data.parentMenus.forEach(menu => {
+                            const option = document.createElement('option');
+                            option.value = menu.code;
+                            option.textContent = menu.name;
+                            select.appendChild(option);
+                        });
+                    } else {
+                        console.error('获取父菜单失败:', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('获取父菜单失败:', error);
+                });
+        }
+
+        // 渲染菜单列表
+        function renderMenuList(menus) {
+            const tbody = document.querySelector('#menuTable tbody');
+            tbody.innerHTML = '';
+
+            menus.forEach(menu => {
+                const row = document.createElement('tr');
+                
+                // 查找父菜单名称
+                let parentName = '无';
+                const parentMenu = menus.find(m => m.code === menu.parentCode);
+                if (parentMenu) {
+                    parentName = parentMenu.name;
+                }
+
+                row.innerHTML = `
+                    <td>${menu.code}</td>
+                    <td>${menu.name}</td>
+                    <td>${menu.path}</td>
+                    <td>${menu.icon || '-'}</td>
+                    <td>${parentName}</td>
+                    <td>${menu.orderNum}</td>
+                    <td class="${menu.status === 1 ? 'status-enabled' : 'status-disabled'}">
+                        ${menu.status === 1 ? '显示' : '隐藏'}
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-edit" onclick="openEditMenuModal(${menu.id})"><span>编辑</span></button>
+                            <button class="btn-status" onclick="updateMenuStatus(${menu.id}, ${menu.status === 1 ? 0 : 1})">
+                                ${menu.status === 1 ? '隐藏' : '显示'}
+                            </button>
+                            <button class="btn-delete" onclick="deleteMenu(${menu.id})"><span>删除</span></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // 搜索菜单
+        function searchMenus() {
+            const name = document.getElementById('menuName').value;
+            const code = document.getElementById('menuCode').value;
+            getMenus(name, code);
+        }
+
+        // 重置搜索
+        function resetSearch() {
+            document.getElementById('menuName').value = '';
+            document.getElementById('menuCode').value = '';
+            getMenus();
+        }
+
+        // 打开添加菜单模态框
+        function openAddMenuModal() {
+            currentMenuId = null;
+            document.getElementById('modalTitle').textContent = '添加菜单';
+            document.getElementById('menuId').value = '';
+            document.getElementById('menuCodeInput').value = '';
+            document.getElementById('menuNameInput').value = '';
+            document.getElementById('menuPathInput').value = '';
+            document.getElementById('menuIconInput').value = '';
+            document.getElementById('parentMenuSelect').value = '';
+            document.getElementById('orderNumInput').value = '0';
+            document.getElementById('statusSelect').value = '1';
+            document.getElementById('menuModal').style.display = 'block';
+        }
+
+        function openEditMenuModal(id) {
+            currentMenuId = id;
+            document.getElementById('modalTitle').textContent = '编辑菜单';
+
+            fetch(`/menus/get/${id}`, {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const menu = data.menu;
+                        document.getElementById('menuId').value = menu.id;
+                        document.getElementById('menuCodeInput').value = menu.code;
+                        document.getElementById('menuNameInput').value = menu.name;
+                        document.getElementById('menuPathInput').value = menu.path;
+                        document.getElementById('menuIconInput').value = menu.icon || '';
+                        document.getElementById('parentMenuSelect').value = menu.parentCode || '';
+                        document.getElementById('orderNumInput').value = menu.orderNum;
+                        document.getElementById('statusSelect').value = menu.status;
+                        document.getElementById('menuModal').style.display = 'block';
+                    } else {
+                        showMessage('获取菜单信息失败: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('获取菜单信息失败:', error);
+                    showMessage('获取菜单信息失败，请检查网络连接', 'error');
+                });
+        }
+
+        // 关闭菜单模态框
+        function closeMenuModal() {
+            document.getElementById('menuModal').style.display = 'none';
+        }
+
+        // 保存菜单
+        function saveMenu(event) {
+            event.preventDefault();
+
+            const menu = {
+                id: document.getElementById('menuId').value,
+                code: document.getElementById('menuCodeInput').value,
+                name: document.getElementById('menuNameInput').value,
+                path: document.getElementById('menuPathInput').value,
+                icon: document.getElementById('menuIconInput').value,
+                parentCode: document.getElementById('parentMenuSelect').value || null,
+                orderNum: parseInt(document.getElementById('orderNumInput').value),
+                status: parseInt(document.getElementById('statusSelect').value)
+            };
+
+            const url = currentMenuId ? '/menus/update' : '/menus/create';
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + authToken
+                },
+                body: JSON.stringify(menu)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    closeMenuModal();
+                    getMenus();
+                    loadParentMenus();
+                } else {
+                    showMessage('操作失败: ' + data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('保存菜单失败:', error);
+                showMessage('保存菜单失败，请检查网络连接', 'error');
+            });
+        }
+
+        function updateMenuStatus(id, status) {
+            if (confirm(status === 1 ? '确定要显示该菜单吗？' : '确定要隐藏该菜单吗？')) {
+                fetch(`/menus/updateStatus/${id}?status=${status}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showMessage(data.message, 'success');
+                        getMenus();
+                    } else {
+                        showMessage('操作失败: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('更新菜单状态失败:', error);
+                    showMessage('更新菜单状态失败，请检查网络连接', 'error');
+                });
+            }
+        }
+
+        function deleteMenu(id) {
+            if (confirm('确定要删除该菜单吗？')) {
+                fetch(`/menus/delete/${id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showMessage(data.message, 'success');
+                        getMenus();
+                        loadParentMenus();
+                    } else {
+                        showMessage('操作失败: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('删除菜单失败:', error);
+                    showMessage('删除菜单失败，请检查网络连接', 'error');
+                });
+            }
+        }
+
+        // 显示消息
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = 'message message-' + type;
+            messageDiv.style.display = 'block';
+
+            // 3秒后自动隐藏消息
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('menuModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

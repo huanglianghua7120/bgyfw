@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.budget.mapper.budget.BudgetItemMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.budget.entity.budget.BudgetItem">
+        <id column="id" property="id" />
+        <result column="code" property="code" />
+        <result column="name" property="name" />
+        <result column="dept_code" property="deptCode" />
+        <result column="dept_name" property="deptName" />
+        <result column="budget_year" property="budgetYear" />
+        <result column="budget_month" property="budgetMonth" />
+        <result column="item_category" property="itemCategory" />
+        <result column="amount" property="amount" />
+        <result column="currency" property="currency" />
+        <result column="description" property="description" />
+        <result column="status" property="status" />
+        <result column="template_code" property="templateCode" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <resultMap id="DetailResultMap" type="com.example.budget.entity.budget.BudgetItem">
+        <id column="id" property="id" />
+        <result column="code" property="code" />
+        <result column="name" property="name" />
+        <result column="dept_code" property="deptCode" />
+        <result column="dept_name" property="deptName" />
+        <result column="budget_year" property="budgetYear" />
+        <result column="budget_month" property="budgetMonth" />
+        <result column="item_category" property="itemCategory" />
+        <result column="amount" property="amount" />
+        <result column="currency" property="currency" />
+        <result column="description" property="description" />
+        <result column="status" property="status" />
+        <result column="template_code" property="templateCode" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+        <result column="template_name" property="templateName" />
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM budget_items WHERE id = #{id}
+    </select>
+
+    <select id="findByIdWithTemplate" resultMap="DetailResultMap">
+        SELECT b.*, t.name as template_name
+        FROM budget_items b
+        LEFT JOIN templates t ON b.template_code = t.code
+        WHERE b.id = #{id}
+    </select>
+
+    <select id="findByCode" resultMap="BaseResultMap">
+        SELECT * FROM budget_items WHERE code = #{code}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM budget_items ORDER BY created_at DESC
+    </select>
+
+    <select id="findByPage" resultMap="DetailResultMap">
+        SELECT b.*, t.name as template_name
+        FROM budget_items b
+        LEFT JOIN templates t ON b.template_code = t.code
+        <where>
+            <if test="name != null and name != ''">
+                AND b.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="deptCode != null and deptCode != ''">
+                AND b.dept_code LIKE CONCAT('%', #{deptCode}, '%')
+            </if>
+            <if test="budgetYear != null and budgetYear != ''">
+                AND b.budget_year = #{budgetYear}
+            </if>
+            <if test="status != null">
+                AND b.status = #{status}
+            </if>
+        </where>
+        ORDER BY b.created_at DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM budget_items
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="deptCode != null and deptCode != ''">
+                AND dept_code LIKE CONCAT('%', #{deptCode}, '%')
+            </if>
+            <if test="budgetYear != null and budgetYear != ''">
+                AND budget_year = #{budgetYear}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="search" resultMap="BaseResultMap">
+        SELECT * FROM budget_items
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="deptCode != null and deptCode != ''">
+                AND dept_code LIKE CONCAT('%', #{deptCode}, '%')
+            </if>
+            <if test="budgetYear != null and budgetYear != ''">
+                AND budget_year = #{budgetYear}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findAllByParams" resultMap="BaseResultMap">
+        SELECT * FROM budget_items
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="deptCode != null and deptCode != ''">
+                AND dept_code LIKE CONCAT('%', #{deptCode}, '%')
+            </if>
+            <if test="budgetYear != null and budgetYear != ''">
+                AND budget_year = #{budgetYear}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO budget_items (code, name, dept_code, dept_name, budget_year, budget_month,
+            item_category, amount, currency, description, status, template_code, created_at, updated_at)
+        VALUES (#{code}, #{name}, #{deptCode}, #{deptName}, #{budgetYear}, #{budgetMonth},
+            #{itemCategory}, #{amount}, #{currency}, #{description}, #{status}, #{templateCode}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE budget_items
+        SET
+            code = #{code},
+            name = #{name},
+            dept_code = #{deptCode},
+            dept_name = #{deptName},
+            budget_year = #{budgetYear},
+            budget_month = #{budgetMonth},
+            item_category = #{itemCategory},
+            amount = #{amount},
+            currency = #{currency},
+            description = #{description},
+            status = #{status},
+            template_code = #{templateCode},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM budget_items WHERE id = #{id}
+    </delete>
+
+    <update id="updateStatus">
+        UPDATE budget_items SET status = #{status}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <select id="existsByCode" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM budget_items WHERE code = #{code}
+    </select>
+
+    <select id="existsByCodeAndIdNot" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM budget_items WHERE code = #{code} AND id != #{id}
+    </select>
+</mapper>

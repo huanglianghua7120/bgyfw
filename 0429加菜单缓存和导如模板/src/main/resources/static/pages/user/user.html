@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #d68910;
+        }
+
+        .search-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .table-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-inactive {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .message-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .role-select-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .role-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .role-checkbox label {
+            font-weight: normal;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">用户管理</h1>
+            <button class="btn btn-primary" onclick="openAddUserModal()">
+                <i class="icon">+</i> 创建用户
+            </button>
+        </div>
+
+        <div class="search-container">
+            <form class="search-form" onsubmit="searchUsers(event)">
+                <div class="form-group">
+                    <label for="name">用户名称</label>
+                    <input type="text" id="name" placeholder="请输入用户名称">
+                </div>
+                <div class="form-group">
+                    <label for="code">用户编码</label>
+                    <input type="text" id="code" placeholder="请输入用户编码">
+                </div>
+                <div class="form-group" style="align-self: flex-end;">
+                    <button type="submit" class="btn btn-primary">搜索</button>
+                    <button type="button" class="btn" style="margin-left: 10px;" onclick="resetSearch()">重置</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="message" class="message" style="display: none;"></div>
+
+        <div class="table-container">
+            <table id="userTable">
+                <thead>
+                    <tr>
+                        <th>用户编码</th>
+                        <th>用户名</th>
+                        <th>姓名</th>
+                        <th>邮箱</th>
+                        <th>电话</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="userTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">创建用户</h2>
+                <span class="close" onclick="closeUserModal()">&times;</span>
+            </div>
+            <form id="userForm" onsubmit="saveUser(event)">
+                <input type="hidden" id="userId" value="">
+                <div class="form-row">
+                    <div class="form-group">
+                    <label for="userCode">用户编码 <span style="color: red;">*</span></label>
+                    <input type="text" id="userCode">
+                </div>
+                <div class="form-group">
+                    <label for="username">用户名 <span style="color: red;">*</span></label>
+                    <input type="text" id="username">
+                </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                    <label for="password">密码 <span style="color: red;" id="passwordRequired">*</span></label>
+                    <input type="password" id="password">
+                </div>
+                <div class="form-group">
+                    <label for="name">姓名 <span style="color: red;">*</span></label>
+                    <input type="text" id="name">
+                </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">邮箱</label>
+                        <input type="email" id="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">电话</label>
+                        <input type="text" id="phone">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="status">状态</label>
+                    <select id="status">
+                        <option value="1">启用</option>
+                        <option value="0">禁用</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>角色</label>
+                    <div class="role-select-container" id="roleContainer">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeUserModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentUserId = null;
+        let allRoles = [];
+        let authToken = null;
+
+        window.onload = function() {
+            authToken = localStorage.getItem('token');
+            getUsers();
+            getRoles();
+        };
+
+        function getUsers(name, code) {
+            let url = '/users/list';
+            let params = new URLSearchParams();
+            if (name) params.append('name', name);
+            if (code) params.append('code', code);
+            if (params.toString()) url += '?' + params.toString();
+
+            fetch(url, {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        renderUserList(data.userList);
+                    } else {
+                        showMessage('获取用户列表失败: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('获取用户列表失败:', error);
+                    showMessage('获取用户列表失败，请检查网络连接', 'error');
+                });
+        }
+
+        function getRoles() {
+            fetch('/roles/list', {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        allRoles = data.roleList;
+                    }
+                })
+                .catch(error => {
+                    console.error('获取角色列表失败:', error);
+                });
+        }
+
+        function getUserRoles(userCode) {
+            return new Promise((resolve, reject) => {
+                fetch('/roles/user/' + userCode, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            resolve(data.roleList);
+                        } else {
+                            reject(new Error('获取用户角色失败'));
+                        }
+                    })
+                    .catch(error => {
+                        reject(error);
+                    });
+            });
+        }
+
+        function renderUserList(users) {
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = '';
+
+            users.forEach(user => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${user.code}</td>
+                    <td>${user.username}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email || '-'}</td>
+                    <td>${user.phone || '-'}</td>
+                    <td>
+                        <span class="status-badge ${user.status === 1 ? 'status-active' : 'status-inactive'}">
+                            ${user.status === 1 ? '启用' : '禁用'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-success" onclick="openEditUserModal(${user.id}, '${user.code}')">编辑</button>
+                            <button class="btn ${user.status === 1 ? 'btn-warning' : 'btn-success'}" onclick="updateUserStatus(${user.id}, ${user.status === 1 ? 0 : 1})">
+                                ${user.status === 1 ? '禁用' : '启用'}
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteUser(${user.id})">删除</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderRoleCheckboxes(selectedRoleCodes = []) {
+            const container = document.getElementById('roleContainer');
+            container.innerHTML = '';
+            allRoles.forEach(role => {
+                const checkboxDiv = document.createElement('div');
+                checkboxDiv.className = 'role-checkbox';
+                const isChecked = selectedRoleCodes.includes(role.code);
+                checkboxDiv.innerHTML = `
+                    <input type="checkbox" id="role_${role.code}" value="${role.code}" ${isChecked ? 'checked' : ''}>
+                    <label for="role_${role.code}">${role.name}</label>
+                `;
+                container.appendChild(checkboxDiv);
+            });
+        }
+
+        function getSelectedRoles() {
+            const selectedRoles = [];
+            const checkboxes = document.querySelectorAll('#roleContainer input[type="checkbox"]:checked');
+            checkboxes.forEach(checkbox => {
+                selectedRoles.push(checkbox.value);
+            });
+            return selectedRoles;
+        }
+
+        function searchUsers(event) {
+            event.preventDefault();
+            const name = document.getElementById('name').value;
+            const code = document.getElementById('code').value;
+            getUsers(name, code);
+        }
+
+        function resetSearch() {
+            document.getElementById('name').value = '';
+            document.getElementById('code').value = '';
+            getUsers();
+        }
+
+        async function openAddUserModal() {
+            currentUserId = null;
+            document.getElementById('modalTitle').textContent = '创建用户';
+            document.getElementById('passwordRequired').style.display = 'inline';
+            document.getElementById('password').required = true;
+            document.getElementById('password').placeholder = '';
+            resetForm();
+            renderRoleCheckboxes();
+            document.getElementById('userModal').style.display = 'block';
+        }
+
+        async function openEditUserModal(id, userCode) {
+            currentUserId = id;
+            document.getElementById('modalTitle').textContent = '编辑用户';
+            document.getElementById('passwordRequired').style.display = 'none';
+            document.getElementById('password').required = false;
+            document.getElementById('password').placeholder = '不修改密码请留空';
+
+            try {
+                const userResponse = await fetch(`/users/get/${id}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                const userData = await userResponse.json();
+                if (!userData.success) {
+                    throw new Error(userData.message);
+                }
+
+                fillForm(userData.user);
+
+                const userRoles = await getUserRoles(userCode);
+                const selectedRoleCodes = userRoles.map(role => role.code);
+                renderRoleCheckboxes(selectedRoleCodes);
+
+                document.getElementById('userModal').style.display = 'block';
+            } catch (error) {
+                console.error('获取用户信息失败:', error);
+                showMessage('获取用户信息失败，请检查网络连接', 'error');
+            }
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').style.display = 'none';
+        }
+
+        function resetForm() {
+            document.getElementById('userId').value = '';
+            document.getElementById('userCode').value = '';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('name').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('status').value = '1';
+        }
+
+        function fillForm(user) {
+            document.getElementById('userId').value = user.id;
+            document.getElementById('userCode').value = user.code;
+            document.getElementById('username').value = user.username;
+            document.getElementById('password').value = '';
+            document.getElementById('name').value = user.name;
+            document.getElementById('email').value = user.email || '';
+            document.getElementById('phone').value = user.phone || '';
+            document.getElementById('status').value = user.status;
+        }
+
+        async function saveUser(event) {
+            event.preventDefault();
+
+            const user = {
+                id: document.getElementById('userId').value,
+                code: document.getElementById('userCode').value,
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                status: parseInt(document.getElementById('status').value)
+            };
+
+            const url = currentUserId ? '/users/update' : '/users/create';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + authToken
+                    },
+                    body: JSON.stringify(user)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    if (data.user && user.code) {
+                        const selectedRoles = getSelectedRoles();
+                        await fetch('/roles/assign/user', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': 'Bearer ' + authToken
+                            },
+                            body: JSON.stringify({
+                                userCode: user.code,
+                                roleCodes: selectedRoles
+                            })
+                        });
+                    }
+
+                    showMessage(data.message, 'success');
+                    closeUserModal();
+                    getUsers();
+                } else {
+                    showMessage('操作失败: ' + data.message, 'error');
+                }
+            } catch (error) {
+                console.error('保存用户失败:', error);
+                showMessage('保存用户失败，请检查网络连接', 'error');
+            }
+        }
+
+        function updateUserStatus(id, status) {
+            if (confirm(status === 1 ? '确定要启用该用户吗？' : '确定要禁用该用户吗？')) {
+                fetch(`/users/updateStatus/${id}?status=${status}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showMessage(data.message, 'success');
+                        getUsers();
+                    } else {
+                        showMessage('操作失败: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('更新用户状态失败:', error);
+                    showMessage('更新用户状态失败，请检查网络连接', 'error');
+                });
+            }
+        }
+
+        function deleteUser(id) {
+            if (confirm('确定要删除该用户吗？')) {
+                fetch(`/users/delete/${id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showMessage(data.message, 'success');
+                        getUsers();
+                    } else {
+                        showMessage('操作失败: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('删除用户失败:', error);
+                    showMessage('删除用户失败，请检查网络连接', 'error');
+                });
+            }
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = 'message message-' + type;
+            messageDiv.style.display = 'block';
+
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('userModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
